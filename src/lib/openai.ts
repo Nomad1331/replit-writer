@@ -71,6 +71,10 @@ Title: [Your Title Here]
       if (response.status === 401) {
         throw new Error('Invalid API key. Please check your settings.');
       } else if (response.status === 429) {
+        // Check if it's a quota issue or rate limit
+        if (error.error?.code === 'insufficient_quota') {
+          throw new Error('You exceeded your OpenAI quota. Please check your plan and billing at platform.openai.com');
+        }
         throw new Error('Rate limit exceeded. Please try again in a moment.');
       } else {
         throw new Error(error.error?.message || 'Failed to generate blog post');
