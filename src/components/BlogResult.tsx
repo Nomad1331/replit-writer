@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Copy, Download, Edit, FileText, RefreshCw, Save, Sparkles } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Copy, Download, Edit, FileText, RefreshCw, Save, Sparkles, Send } from "lucide-react";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { analyzeSEO } from "@/lib/openai";
+import { getSettings } from "@/lib/storage";
 
 interface BlogResultProps {
   title: string;
@@ -30,6 +32,7 @@ export function BlogResult({
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(title);
   const [editedContent, setEditedContent] = useState(content);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   const seoAnalysis = analyzeSEO(editedTitle, editedContent, keywords || "");
 
@@ -55,6 +58,41 @@ export function BlogResult({
     onSave(editedTitle, editedContent);
     setIsEditing(false);
     toast.success("Draft saved!");
+  };
+
+  const handlePublish = async () => {
+    const settings = getSettings();
+    
+    if (!settings?.replitUrl) {
+      toast.error("Please set your Replit webhook URL in Settings first");
+      return;
+    }
+
+    setIsPublishing(true);
+
+    try {
+      await fetch(settings.replitUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        mode: "no-cors",
+        body: JSON.stringify({
+          title: editedTitle,
+          content: editedContent,
+          keywords,
+          wordCount: editedContent.split(/\s+/).length,
+          publishedAt: new Date().toISOString(),
+        }),
+      });
+
+      toast.success("Blog post sent to Replit! Check your site's logs to confirm receipt.");
+    } catch (error) {
+      console.error("Publishing error:", error);
+      toast.error("Failed to publish. Please check your webhook URL in Settings.");
+    } finally {
+      setIsPublishing(false);
+    }
   };
 
   const getScoreColor = (score: number) => {
@@ -163,10 +201,12 @@ export function BlogResult({
           <Sparkles className="w-4 h-4" />
           Humanize
         </Button>
+        <Button onClick={handlePublish} variant="gradient" disabled={isPublishing}>
+          <Send className="w-4 h-4" />
+          {isPublishing ? "Publishing..." : "Publish to Replit"}
+        </Button>
       </div>
     </div>
   );
 }
 
-// Missing Input import
-import { Input } from "@/components/ui/input";

@@ -124,13 +124,26 @@ export default function Settings() {
         <Card className="p-6 space-y-4 bg-card">
           <div className="flex items-start gap-3">
             <Server className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
-            <div className="space-y-2">
-              <h3 className="font-medium">Publishing to Replit (Coming Soon)</h3>
-              <p className="text-sm text-muted-foreground">
-                To enable direct publishing to your Replit site, you'll need to set up a webhook 
-                or API endpoint on your ContactJournalists.com site that can receive blog posts. 
-                This feature will be available in a future update.
-              </p>
+            <div className="space-y-3">
+              <h3 className="font-medium">Publishing to Replit - Setup Instructions</h3>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <p>To enable publishing, add this endpoint to your Replit site:</p>
+                <div className="bg-muted/50 p-3 rounded-md font-mono text-xs overflow-x-auto">
+                  <code>{`// In your Replit backend (e.g., Express.js)
+app.post('/api/webhook/blog', express.json(), (req, res) => {
+  const { title, content, keywords, tone } = req.body;
+  
+  // Save to your database or file system
+  // Example: fs.writeFileSync(\`blogs/\${Date.now()}.md\`, content);
+  
+  console.log('New blog received:', title);
+  res.json({ success: true, message: 'Blog published!' });
+});`}</code>
+                </div>
+                <p className="pt-2">
+                  Then enter your webhook URL above (e.g., <code className="text-xs bg-muted px-1 py-0.5 rounded">https://your-site.replit.app/api/webhook/blog</code>)
+                </p>
+              </div>
             </div>
           </div>
         </Card>
